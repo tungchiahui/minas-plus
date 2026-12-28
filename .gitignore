@@ -1,0 +1,8 @@
+/build*/
+/out/
+CMakeUserPresets.json
+*.user
+.qtcreator/
+.env*
+*.sqlite*
+*.log
