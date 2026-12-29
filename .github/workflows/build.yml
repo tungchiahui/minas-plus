@@ -1,0 +1,70 @@
+name: Build and test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { compiler: g++, preset: debug }
+          - { compiler: clang++, preset: release }
+          - { compiler: g++, preset: headless }
+          - { compiler: clang++, preset: core }
+    env:
+      CXX: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build clang
+      - name: Install Qt Base
+        if: matrix.preset != 'core'
+        run: sudo apt-get install -y qt6-base-dev
+      - name: Install Qt Quick
+        if: matrix.preset == 'debug' || matrix.preset == 'release'
+        run: |
+          sudo apt-get install -y qt6-declarative-dev qt6-qpa-plugins libqt6opengl6-dev \
+            qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript \
+            qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-shapes \
+            qml6-module-qtquick-templates qml6-module-qtquick-window
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }}
+      - run: ctest --preset ${{ matrix.preset }}
+      - name: Check headless linkage
+        if: matrix.preset == 'headless'
+        run: |
+          for binary in out/headless/apps/*/minas-*; do
+            ldd "$binary" > dependencies.txt
+            if grep -E 'libQt6(Gui|Widgets|Qml|Quick)' dependencies.txt; then exit 1; fi
+          done
+      - name: Check C++ style and diagnostics
+        if: matrix.preset == 'release'
+        run: |
+          sudo apt-get install -y clang-format-18 clang-tidy-18
+          git ls-files -z '*.cpp' '*.hpp' | xargs -0 clang-format-18 --dry-run --Werror
+          git ls-files -z '*.cpp' | xargs -0 clang-tidy-18 -p out/release --warnings-as-errors='*'
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.2'
+          arch: win64_msvc2022_64
+      - run: cmake --preset release
+      - run: cmake --build --preset release
+      - run: ctest --preset release
+      - run: cmake --preset headless
+      - run: cmake --build --preset headless
+      - run: ctest --preset headless
