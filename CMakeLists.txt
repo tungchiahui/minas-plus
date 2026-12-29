@@ -3,12 +3,16 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
     message(FATAL_ERROR "Use an out-of-source build, e.g. cmake --preset debug")
 endif()
 
-project(MiNASPlus VERSION 0.0.1 LANGUAGES CXX)
+project(MiNASPlus VERSION 0.0.2 LANGUAGES CXX)
 
 option(MINAS_BUILD_GUI "Build the Qt Quick desktop client" ON)
 option(MINAS_BUILD_CLI "Build the command line client" ON)
 option(MINAS_BUILD_DAEMON "Build the foreground daemon" ON)
 include(CTest)
+option(MINAS_TEST_SMB "Run isolated read-only SMB2 integration tests" OFF)
+if(MINAS_TEST_SMB AND NOT BUILD_TESTING)
+    message(FATAL_ERROR "MINAS_TEST_SMB requires BUILD_TESTING")
+endif()
 
 function(minas_configure_target target)
     target_compile_features(${target} PRIVATE cxx_std_23)

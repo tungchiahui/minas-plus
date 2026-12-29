@@ -25,6 +25,11 @@
       "cacheVariables": { "MINAS_BUILD_GUI": "OFF" }
     },
     {
+      "name": "smb",
+      "inherits": "core",
+      "cacheVariables": { "MINAS_TEST_SMB": "ON" }
+    },
+    {
       "name": "core",
       "inherits": "debug",
       "cacheVariables": {
@@ -38,7 +43,8 @@
     { "name": "debug", "configurePreset": "debug" },
     { "name": "release", "configurePreset": "release" },
     { "name": "headless", "configurePreset": "headless" },
-    { "name": "core", "configurePreset": "core" }
+    { "name": "core", "configurePreset": "core" },
+    { "name": "smb", "configurePreset": "smb" }
   ],
   "testPresets": [
     {
@@ -50,6 +56,7 @@
     { "name": "debug", "inherits": "test", "configurePreset": "debug" },
     { "name": "release", "inherits": "test", "configurePreset": "release" },
     { "name": "headless", "inherits": "test", "configurePreset": "headless" },
-    { "name": "core", "inherits": "test", "configurePreset": "core" }
+    { "name": "core", "inherits": "test", "configurePreset": "core" },
+    { "name": "smb", "inherits": "test", "configurePreset": "smb" }
   ]
 }

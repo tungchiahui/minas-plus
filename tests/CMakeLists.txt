@@ -24,3 +24,7 @@ if(TARGET minas)
     set_tests_properties(gui.first_frame PROPERTIES TIMEOUT 20
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
 endif()
+
+if(MINAS_TEST_SMB)
+    add_subdirectory(smb)
+endif()
