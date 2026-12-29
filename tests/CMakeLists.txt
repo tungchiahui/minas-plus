@@ -1,0 +1,26 @@
+add_executable(minas_core_tests version_test.cpp)
+minas_configure_target(minas_core_tests)
+target_link_libraries(minas_core_tests PRIVATE minas_core)
+add_test(NAME core.version COMMAND minas_core_tests "${PROJECT_VERSION}")
+
+string(REPLACE "." "[.]" version_pattern "${PROJECT_VERSION}")
+foreach(app IN ITEMS minas-cli minas-daemon)
+    if(TARGET ${app})
+        add_test(NAME ${app}.version COMMAND ${app} --version)
+        set_tests_properties(${app}.version PROPERTIES
+            PASS_REGULAR_EXPRESSION "${app} ${version_pattern}([\r\n]|$)")
+        add_test(NAME ${app}.help COMMAND ${app} --help)
+        add_test(NAME ${app}.unknown COMMAND ${app} --invalid)
+        set_tests_properties(${app}.unknown PROPERTIES WILL_FAIL TRUE)
+    endif()
+endforeach()
+
+if(TARGET minas-daemon)
+    add_test(NAME daemon.start COMMAND minas-daemon --smoke-test)
+    set_tests_properties(daemon.start PROPERTIES TIMEOUT 10)
+endif()
+if(TARGET minas)
+    add_test(NAME gui.first_frame COMMAND minas --smoke-test)
+    set_tests_properties(gui.first_frame PROPERTIES TIMEOUT 20
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+endif()

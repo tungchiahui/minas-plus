@@ -1,0 +1,55 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/${presetName}",
+      "cacheVariables": { "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" }
+    },
+    {
+      "name": "debug",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "release",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "headless",
+      "inherits": "release",
+      "cacheVariables": { "MINAS_BUILD_GUI": "OFF" }
+    },
+    {
+      "name": "core",
+      "inherits": "debug",
+      "cacheVariables": {
+        "MINAS_BUILD_GUI": "OFF",
+        "MINAS_BUILD_CLI": "OFF",
+        "MINAS_BUILD_DAEMON": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "debug", "configurePreset": "debug" },
+    { "name": "release", "configurePreset": "release" },
+    { "name": "headless", "configurePreset": "headless" },
+    { "name": "core", "configurePreset": "core" }
+  ],
+  "testPresets": [
+    {
+      "name": "test",
+      "hidden": true,
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    },
+    { "name": "debug", "inherits": "test", "configurePreset": "debug" },
+    { "name": "release", "inherits": "test", "configurePreset": "release" },
+    { "name": "headless", "inherits": "test", "configurePreset": "headless" },
+    { "name": "core", "inherits": "test", "configurePreset": "core" }
+  ]
+}
