@@ -113,8 +113,8 @@ auto SystemCredentialStore::store(const QString& reference, const QByteArray& se
 #endif
 }
 
-auto SystemCredentialStore::load(const QString& reference, QByteArray* secret, QString* error) const
-    -> bool
+auto SystemCredentialStore::load(const QString& reference, QByteArray* secret,
+                                 QString* error) const -> bool
 {
     if (secret == nullptr || !valid_reference(reference)) {
         set_error(error, QObject::tr("凭据引用无效。"));

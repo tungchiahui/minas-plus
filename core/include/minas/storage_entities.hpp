@@ -47,7 +47,7 @@ struct Share {
 [[nodiscard]] auto is_valid(const Endpoint& endpoint) noexcept -> bool;
 [[nodiscard]] auto is_valid(const Share& share) noexcept -> bool;
 [[nodiscard]] auto endpoint_protocol_name(EndpointProtocol protocol) noexcept -> std::string_view;
-[[nodiscard]] auto endpoint_protocol_from_name(std::string_view name) noexcept
-    -> std::optional<EndpointProtocol>;
+[[nodiscard]] auto
+endpoint_protocol_from_name(std::string_view name) noexcept -> std::optional<EndpointProtocol>;
 
 } // namespace minas
