@@ -125,12 +125,12 @@ auto main(int argc, char* argv[]) -> int
                 application.exit(EXIT_SUCCESS);
             }
         });
-    QObject::connect(&client, &minas::ipc::LocalRpcClient::disconnected_from_server, &application,
-                     [&] {
-                         if (phase == 5) {
-                             client.connect_to_server();
-                         }
-                     });
+    QObject::connect(
+        &client, &minas::ipc::LocalRpcClient::disconnected_from_server, &application, [&] {
+            if (phase == 5) {
+                QTimer::singleShot(20, &client, [&client] { client.connect_to_server(); });
+            }
+        });
     QObject::connect(&client, &minas::ipc::LocalRpcClient::error_occurred, &application,
                      [&](const QString& message) {
                          std::cerr << message.toStdString() << '\n';
@@ -138,6 +138,8 @@ auto main(int argc, char* argv[]) -> int
                      });
     QTimer::singleShot(5000, &application, [&] {
         if (phase != 7) {
+            std::cerr << "IPC exchange stalled at phase " << phase << " after " << connection_count
+                      << " connections.\n";
             fail(application, "The local JSON-RPC exchange timed out.");
         }
     });
