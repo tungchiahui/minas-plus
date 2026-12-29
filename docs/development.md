@@ -2,6 +2,8 @@
 
 从仓库根目录执行命令。使用 CMake 3.25+、Ninja 和支持 C++23 模式的编译器。建议 GCC 13+、Clang 18+ 或 Visual Studio 2022 的新版 MSVC v143。Qt 最低 6.4，使用与编译器和架构匹配的套件。当前目标和依赖见 [README](../README.md#工程组成)。
 
+本指南中的 Linux 命令用于原生源码构建。Linux 桌面主发行格式已决定为 Flatpak，但 manifest、沙箱权限和 Flathub 提交尚未实现；相关验收见[路线图](roadmap.md)。
+
 ## Windows 11 x64
 
 在 PowerShell 中安装工具。已有 Visual Studio 时可通过 Visual Studio Installer 添加“使用 C++ 的桌面开发”、MSVC x64 工具和 Windows SDK。

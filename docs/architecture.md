@@ -8,6 +8,12 @@ GUI 使用 QGuiApplication 加载资源内的 QML 模块。AppViewModel 通过�
 
 V0.0.2 新增[只读 SMB 验证](smb_validation.md)，只在启用 `MINAS_TEST_SMB` 时构建。探针不属于核心或任何产品入口，不定义正式存储接口。下文均为后续设计。
 
+## Linux Flatpak 分发
+
+Linux 桌面版的主发行格式定为 Flatpak。发布应用使用经验证的 Qt 6 runtime/SDK，不以宿主发行版的 Qt 版本作为运行依赖；Qt 运行时分支的变更需通过应用构建和测试后再采用。Flatpak 产物尚未实现。
+
+打包设计需先验证沙箱边界：用户选定的同步目录应支持持久授权，优先使用 XDG 文件门户；NAS 协议访问所需网络权限应明确说明并保持最小化。GUI、CLI 与 Daemon 的本地 socket、配置和数据库位置必须能在预期进程边界内安全共享，同时不回退到明文凭据。需实测 Linux Secret Service 集成。相关验证只使用合成数据、临时目录和模拟后端，不连接真实 NAS。
+
 ## 进程边界和依赖方向
 
 ```text

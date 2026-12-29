@@ -1,5 +1,10 @@
 # 开发进度
 
+## Linux 发行策略
+
+- 已决定 Linux 桌面版以 Flatpak 为主发行格式，采用经验证的 Qt 6 runtime/SDK，不依赖宿主发行版的 Qt 版本。
+- 目前还没有 Flatpak manifest 或 Flathub 提交。打包阶段需先验收持久目录授权、NAS 网络权限、GUI/CLI/Daemon IPC、Secret Service、许可证和 AppStream 元数据；通过后再声明支持的宿主发行版。
+
 ## V0.0.2：只读 SMB 技术验证
 
 - 接力分支为 `fix/v0.0.2-smb-fixture`，基于 `feat/v0.0.2-smb-validation`。交接排查记录在 `33f9af8`；`main` 当时仍是 `24d8e7d`，不是本轮开发基线。开始工作前先 `git fetch origin`、核对分支和未提交改动。

@@ -4,8 +4,8 @@
 
 ## 范围与依赖
 
-- 非官方小米智能存储增强客户端，通过标准协议兼容通用 NAS，不改固件。首期 Windows 11、Fedora KDE Wayland、Ubuntu 24.04+ x86_64。未来支持 Android、iOS、macOS、Linux ARM64 和无桌面服务器。
-- 当前是 V0.0.2：三个产品入口仍为工程预览，SMB 只进入可选回环测试。以 [README](README.md) 区分实现和计划，以 [开发进度](docs/progress.md) 核对工作分支和验收。按 [路线图](docs/roadmap.md) 逐步落地，不提前堆叠空目录、占位类或未使用的依赖。
+- 非官方小米智能存储增强客户端，通过标准协议兼容通用 NAS，不改固件。首期 Windows 11、Fedora KDE Wayland、Ubuntu 24.04+ x86_64；Linux 桌面以 Flatpak 为主发行格式，Qt 6 runtime/SDK 经验证后固定使用。Ubuntu 22.04 等宿主兼容性须验收后再承诺。未来支持 Android、iOS、macOS、Linux ARM64 和无桌面服务器。
+- 当前推进 V0.3 本地 IPC：三个产品入口仍为工程预览，SMB 只进入可选回环测试。以 [README](README.md) 区分实现和计划，以 [开发进度](docs/progress.md) 核对工作分支和验收。按 [路线图](docs/roadmap.md) 逐步落地，不提前堆叠空目录、占位类或未使用的依赖。
 - C++23、Qt 6、Qt Quick/QML、MVVM、按目标配置的 CMake 与 Ninja。支持源码外 Debug/Release、GCC/Clang/MSVC。保留 GUI、CLI、Daemon、测试独立开关。核心可使用 Qt Core 等非图形能力，禁止依赖 GUI、Daemon、IPC。关闭 GUI 时不得查找或链接图形组件。
 - 桌面 GUI、CLI 未来经 QLocalSocket/QLocalServer 和 JSON-RPC 2.0 访问独立 Daemon。关闭 GUI 不影响任务。移动端直接复用核心并接入系统后台调度。平台差异限于适配层。中文界面可翻译、可缩放，适配高 DPI，QML 仅展示与交互，主线程禁止阻塞 I/O。
 - 配置、数据库、设备、凭据、调度、日志、网络、传输、事件和生命周期属于公共服务，禁止反向依赖业务模块。业务模块编译期注册，暂不引入动态插件。移除同步后核心、公共服务和其他业务仍可构建运行。
