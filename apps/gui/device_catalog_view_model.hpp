@@ -5,15 +5,16 @@
 
 #include <QObject>
 #include <QStringList>
+#include <QVariant>
 #include <QtQml/qqmlregistration.h>
 
 class DeviceCatalogViewModel : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(int deviceCount READ device_count NOTIFY devicesChanged FINAL)
-    Q_PROPERTY(QStringList deviceNames READ device_names NOTIFY devicesChanged FINAL)
-    Q_PROPERTY(QString errorMessage READ error_message NOTIFY errorMessageChanged FINAL)
+    Q_PROPERTY(int deviceCount READ device_count NOTIFY devices_changed FINAL)
+    Q_PROPERTY(QStringList deviceNames READ device_names NOTIFY devices_changed FINAL)
+    Q_PROPERTY(QString errorMessage READ error_message NOTIFY error_message_changed FINAL)
 
 public:
     explicit DeviceCatalogViewModel(QObject* parent = nullptr);
@@ -22,13 +23,13 @@ public:
     [[nodiscard]] auto device_names() const -> QStringList;
     [[nodiscard]] auto error_message() const -> QString;
 
-    Q_INVOKABLE bool add_device(const QString& display_name, const QString& host,
-                                const QString& username, const QString& secret);
+    // NOLINTNEXTLINE(modernize-use-trailing-return-type): Qt MOC needs a leading return type.
+    Q_INVOKABLE bool add_device(const QVariantMap& details);
     Q_INVOKABLE void clear_error();
 
 signals:
-    void devicesChanged();
-    void errorMessageChanged();
+    void devices_changed();
+    void error_message_changed();
 
 private:
     auto reload() -> bool;

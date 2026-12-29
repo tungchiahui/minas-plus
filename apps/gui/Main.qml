@@ -466,8 +466,12 @@ ApplicationWindow {
             Button {
                 text: qsTr("保存")
                 onClicked: {
-                    if (deviceCatalog.add_device(deviceNameField.text, deviceHostField.text,
-                            deviceUsernameField.text, deviceSecretField.text)) {
+                    if (deviceCatalog.add_device({
+                            "display_name": deviceNameField.text,
+                            "host": deviceHostField.text,
+                            "username": deviceUsernameField.text,
+                            "secret": deviceSecretField.text
+                        })) {
                         deviceNameField.clear()
                         deviceHostField.clear()
                         deviceUsernameField.clear()

@@ -23,7 +23,7 @@ DeviceCatalogViewModel::DeviceCatalogViewModel(QObject* parent)
 
 auto DeviceCatalogViewModel::device_count() const -> int
 {
-    return device_names_.size();
+    return static_cast<int>(device_names_.size());
 }
 
 auto DeviceCatalogViewModel::device_names() const -> QStringList
@@ -36,12 +36,12 @@ auto DeviceCatalogViewModel::error_message() const -> QString
     return error_message_;
 }
 
-auto DeviceCatalogViewModel::add_device(const QString& display_name, const QString& host,
-                                        const QString& username, const QString& secret) -> bool
+auto DeviceCatalogViewModel::add_device(const QVariantMap& details) -> bool
 {
-    const auto name = display_name.trimmed();
-    const auto endpoint_host = host.trimmed();
-    const auto account_name = username.trimmed();
+    const auto name = details.value(QStringLiteral("display_name")).toString().trimmed();
+    const auto endpoint_host = details.value(QStringLiteral("host")).toString().trimmed();
+    const auto account_name = details.value(QStringLiteral("username")).toString().trimmed();
+    const auto secret = details.value(QStringLiteral("secret")).toString();
     if (name.isEmpty() || endpoint_host.isEmpty() || account_name.isEmpty() || secret.isEmpty()) {
         set_error(tr("设备名称、地址、账号和凭据均不能为空。"));
         return false;
@@ -85,7 +85,7 @@ auto DeviceCatalogViewModel::clear_error() -> void
         return;
     }
     error_message_.clear();
-    emit errorMessageChanged();
+    emit error_message_changed();
 }
 
 auto DeviceCatalogViewModel::reload() -> bool
@@ -100,7 +100,7 @@ auto DeviceCatalogViewModel::reload() -> bool
                                        static_cast<qsizetype>(device.display_name.size())));
     }
     device_names_ = names;
-    emit devicesChanged();
+    emit devices_changed();
     return true;
 }
 
@@ -110,5 +110,5 @@ auto DeviceCatalogViewModel::set_error(const QString& message) -> void
         return;
     }
     error_message_ = message;
-    emit errorMessageChanged();
+    emit error_message_changed();
 }
