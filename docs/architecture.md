@@ -4,7 +4,7 @@
 
 三个入口分别依赖 `minas_core`。库只通过 `minas/version.hpp` 暴露只读版本，来源是顶层 CMake 的项目版本。CLI 和 Daemon 各自创建 QCoreApplication。Daemon 默认在前台等待事件，没有监听端点或后台作业。三个进程互不依赖。
 
-GUI 使用 QGuiApplication 加载资源内的 QML 模块。AppViewModel 向 Main.qml 提供应用与 Qt 版本。StorageArt.qml 只绘制装饰。Qt 6 负责高 DPI 映射，布局使用逻辑尺寸，文案用 qsTr 或 tr 标记。产品入口目前没有网络、持久化、文件操作或业务状态。
+GUI 使用 QGuiApplication 加载资源内的 QML 模块。AppViewModel 向 QML 提供应用与 Qt 版本。AppTheme.qml 集中维护界面颜色、间距和圆角；NavigationRail.qml 提供概览、设备和同步任务之间的导航，页面使用 PageHeader、StatusBanner 和 EmptyState 表达标题、状态与空数据。StorageArt.qml 只绘制装饰。Qt 6 负责高 DPI 映射，布局使用逻辑尺寸，文案用 qsTr 或 tr 标记。产品入口目前没有网络、持久化、文件操作或业务状态，导航页中的统计数字仅表示尚未接入后端。
 
 V0.0.2 新增[只读 SMB 验证](smb_validation.md)，只在启用 `MINAS_TEST_SMB` 时构建。探针不属于核心或任何产品入口，不定义正式存储接口。下文均为后续设计。
 

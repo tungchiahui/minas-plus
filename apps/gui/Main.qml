@@ -1,84 +1,289 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Layouts
 import MiNAS
 
 ApplicationWindow {
     id: root
 
-    width: 800
-    height: 560
-    minimumWidth: 400
-    minimumHeight: 460
+    width: 1080
+    height: 720
+    minimumWidth: 760
+    minimumHeight: 520
     visible: true
-    title: "MiNAS Plus"
-    color: "#f5f9ff"
+    title: qsTr("MiNAS Plus")
+    color: AppTheme.windowBackground
 
     AppViewModel { id: model }
 
-    component BlueButton: Button {
-        id: control
-
-        topPadding: 12
-        bottomPadding: 12
-        leftPadding: 26
-        rightPadding: 26
-        contentItem: Text {
-            text: control.text
-            color: "white"
-            font.pixelSize: 15
-            font.weight: Font.DemiBold
-            horizontalAlignment: Text.AlignHCenter
-        }
-        background: Rectangle {
-            radius: 12
-            border.width: control.visualFocus ? 3 : 0
-            border.color: "#83b5ff"
-            color: control.down ? "#1049b8" : control.hovered ? "#155ad6" : "#2168ed"
-        }
+    function selectPage(index) {
+        navigation.currentIndex = index
     }
 
-    Column {
-        anchors.centerIn: parent
-        width: Math.min(parent.width - 48, 520)
-        spacing: 16
+    Shortcut {
+        sequence: "Ctrl+1"
+        onActivated: root.selectPage(0)
+    }
+    Shortcut {
+        sequence: "Ctrl+2"
+        onActivated: root.selectPage(1)
+    }
+    Shortcut {
+        sequence: "Ctrl+3"
+        onActivated: root.selectPage(2)
+    }
 
-        StorageArt {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(parent.width, 384, root.height * 0.68)
-            height: width * 0.5
+    RowLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        NavigationRail {
+            id: navigation
+
+            Layout.fillHeight: true
+            Layout.preferredWidth: 236
+            onAboutRequested: about.open()
         }
 
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            color: "#12274b"
-            font.pixelSize: 34
-            font.weight: Font.Bold
-            text: root.title
+        Rectangle {
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            color: AppTheme.border
         }
 
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            color: "#506589"
-            font.pixelSize: 16
-            text: qsTr("非官方小米智能存储增强客户端")
-        }
+        StackLayout {
+            id: pages
 
-        BlueButton {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: qsTr("查看版本信息")
-            onClicked: about.open()
-        }
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            currentIndex: navigation.currentIndex
 
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            font.pixelSize: 13
-            color: "#5e7090"
-            text: qsTr("开发预览版 %1 · 暂不支持设备连接与文件同步").arg(model.version)
+            Item {
+                id: overviewPage
+
+                ScrollView {
+                    id: overviewScroll
+
+                    anchors.fill: parent
+                    clip: true
+                    contentWidth: availableWidth
+
+                    ColumnLayout {
+                        width: overviewScroll.availableWidth
+                        spacing: 20
+
+                        PageHeader {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: AppTheme.contentMargin
+                            Layout.rightMargin: AppTheme.contentMargin
+                            Layout.topMargin: AppTheme.contentMargin
+                            heading: qsTr("概览")
+                            description: qsTr("在这里查看设备与同步任务的整体状态。")
+                        }
+
+                        StatusBanner {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: AppTheme.contentMargin
+                            Layout.rightMargin: AppTheme.contentMargin
+                            message: qsTr("当前没有连接设备。添加设备和连接配置将在后续版本开放。")
+                        }
+
+                        GridLayout {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: AppTheme.contentMargin
+                            Layout.rightMargin: AppTheme.contentMargin
+                            columnSpacing: 16
+                            rowSpacing: 16
+                            columns: width < 640 ? 1 : 3
+
+                            Repeater {
+                                model: [
+                                    { heading: qsTr("设备"), value: qsTr("0"), detail: qsTr("尚未添加设备") },
+                                    { heading: qsTr("同步任务"), value: qsTr("0"), detail: qsTr("暂无运行中的任务") },
+                                    { heading: qsTr("服务状态"), value: qsTr("就绪"), detail: qsTr("本地界面运行正常") }
+                                ]
+
+                                delegate: Pane {
+                                    required property var modelData
+
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 118
+                                    padding: 18
+
+                                    background: Rectangle {
+                                        radius: AppTheme.cardRadius
+                                        color: AppTheme.surface
+                                        border.color: AppTheme.border
+                                        border.width: 1
+                                    }
+
+                                    ColumnLayout {
+                                        anchors.fill: parent
+                                        spacing: 4
+
+                                        Label {
+                                            color: AppTheme.textMuted
+                                            font.pixelSize: 13
+                                            text: modelData.heading
+                                        }
+                                        Label {
+                                            color: AppTheme.text
+                                            font.pixelSize: 26
+                                            font.weight: Font.DemiBold
+                                            text: modelData.value
+                                        }
+                                        Label {
+                                            Layout.fillWidth: true
+                                            color: AppTheme.textSubtle
+                                            font.pixelSize: 12
+                                            text: modelData.detail
+                                            wrapMode: Text.Wrap
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Pane {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: AppTheme.contentMargin
+                            Layout.rightMargin: AppTheme.contentMargin
+                            Layout.bottomMargin: AppTheme.contentMargin
+                            implicitHeight: 238
+                            padding: 20
+
+                            background: Rectangle {
+                                radius: AppTheme.cardRadius
+                                color: AppTheme.surface
+                                border.color: AppTheme.border
+                                border.width: 1
+                            }
+
+                            RowLayout {
+                                anchors.fill: parent
+                                spacing: 24
+
+                                StorageArt {
+                                    id: overviewArt
+
+                                    property real preferredArtWidth: Math.min(260, parent.width * 0.34)
+
+                                    Layout.alignment: Qt.AlignVCenter
+                                    Layout.preferredWidth: overviewArt.preferredArtWidth
+                                    Layout.preferredHeight: overviewArt.preferredArtWidth * 0.5
+                                }
+
+                                EmptyState {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    heading: qsTr("等待第一台设备")
+                                    description: qsTr("MiNAS Plus 目前处于 GUI 开发预览阶段，尚未访问网络或 NAS。")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Item {
+                ScrollView {
+                    id: devicesScroll
+
+                    anchors.fill: parent
+                    clip: true
+                    contentWidth: availableWidth
+
+                    ColumnLayout {
+                        width: devicesScroll.availableWidth
+                        spacing: 20
+
+                        PageHeader {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: AppTheme.contentMargin
+                            Layout.rightMargin: AppTheme.contentMargin
+                            Layout.topMargin: AppTheme.contentMargin
+                            heading: qsTr("设备")
+                            description: qsTr("管理 NAS 设备、访问端点和共享。")
+                        }
+
+                        StatusBanner {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: AppTheme.contentMargin
+                            Layout.rightMargin: AppTheme.contentMargin
+                            message: qsTr("设备连接尚未启用，因此本页面不会访问网络或保存凭据。")
+                        }
+
+                        Pane {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: AppTheme.contentMargin
+                            Layout.rightMargin: AppTheme.contentMargin
+                            Layout.bottomMargin: AppTheme.contentMargin
+                            Layout.preferredHeight: 320
+                            background: Rectangle {
+                                radius: AppTheme.cardRadius
+                                color: AppTheme.surface
+                                border.color: AppTheme.border
+                                border.width: 1
+                            }
+                            EmptyState {
+                                anchors.fill: parent
+                                heading: qsTr("尚未添加设备")
+                                description: qsTr("后续版本将支持区分设备、账号、共享和访问端点。")
+                            }
+                        }
+                    }
+                }
+            }
+
+            Item {
+                ScrollView {
+                    id: tasksScroll
+
+                    anchors.fill: parent
+                    clip: true
+                    contentWidth: availableWidth
+
+                    ColumnLayout {
+                        width: tasksScroll.availableWidth
+                        spacing: 20
+
+                        PageHeader {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: AppTheme.contentMargin
+                            Layout.rightMargin: AppTheme.contentMargin
+                            Layout.topMargin: AppTheme.contentMargin
+                            heading: qsTr("同步任务")
+                            description: qsTr("查看和管理文件同步任务。")
+                        }
+
+                        StatusBanner {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: AppTheme.contentMargin
+                            Layout.rightMargin: AppTheme.contentMargin
+                            message: qsTr("同步功能尚未启用。当前版本不会创建、修改或删除文件。")
+                        }
+
+                        Pane {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: AppTheme.contentMargin
+                            Layout.rightMargin: AppTheme.contentMargin
+                            Layout.bottomMargin: AppTheme.contentMargin
+                            Layout.preferredHeight: 320
+                            background: Rectangle {
+                                radius: AppTheme.cardRadius
+                                color: AppTheme.surface
+                                border.color: AppTheme.border
+                                border.width: 1
+                            }
+                            EmptyState {
+                                anchors.fill: parent
+                                heading: qsTr("暂无同步任务")
+                                description: qsTr("完成设备连接后，后续版本将在这里展示任务状态与进度。")
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -88,30 +293,41 @@ ApplicationWindow {
         anchors.centerIn: parent
         modal: true
         focus: true
-        padding: 24
-        width: Math.min(root.width - 40, 344)
-        title: qsTr("版本信息")
-        palette.windowText: "#334969"
+        width: Math.min(root.width - 40, 380)
+        title: qsTr("关于 MiNAS Plus")
+        standardButtons: Dialog.Close
+        palette.windowText: AppTheme.text
+
         background: Rectangle {
-            radius: 16
-            color: "white"
+            radius: AppTheme.cardRadius
+            color: AppTheme.surface
+            border.color: AppTheme.border
+            border.width: 1
         }
-        header: null
-        contentItem: Column {
-            spacing: 14
+
+        contentItem: ColumnLayout {
+            spacing: 12
+
             Label {
-                text: root.title
+                Layout.fillWidth: true
+                color: AppTheme.text
                 font.pixelSize: 22
-                font.bold: true
-                color: "#12274b"
+                font.weight: Font.DemiBold
+                text: qsTr("MiNAS Plus")
+            }
+            Label {
+                Layout.fillWidth: true
+                color: AppTheme.textMuted
+                text: qsTr("非官方小米智能存储增强客户端")
+                wrapMode: Text.Wrap
             }
             Label { text: qsTr("应用版本  %1").arg(model.version) }
             Label { text: qsTr("Qt 运行库  %1").arg(model.qtVersion) }
-            Label { text: qsTr("原创代码采用 MIT 许可证") }
-            BlueButton {
-                anchors.right: parent.right
-                text: qsTr("关闭")
-                onClicked: about.close()
+            Label {
+                Layout.fillWidth: true
+                color: AppTheme.textSubtle
+                text: qsTr("原创代码采用 MIT 许可证")
+                wrapMode: Text.Wrap
             }
         }
     }
