@@ -22,9 +22,9 @@ public:
     [[nodiscard]] auto device_names() const -> QStringList;
     [[nodiscard]] auto error_message() const -> QString;
 
-    Q_INVOKABLE auto add_device(const QString& display_name, const QString& host,
-                                const QString& username, const QString& secret) -> bool;
-    Q_INVOKABLE auto clear_error() -> void;
+    Q_INVOKABLE bool add_device(const QString& display_name, const QString& host,
+                                const QString& username, const QString& secret);
+    Q_INVOKABLE void clear_error();
 
 signals:
     void devicesChanged();
