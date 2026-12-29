@@ -86,7 +86,7 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             Layout.leftMargin: AppTheme.contentMargin
                             Layout.rightMargin: AppTheme.contentMargin
-                            message: qsTr("当前没有连接设备。添加设备和连接配置将在后续版本开放。")
+                            message: qsTr("当前没有连接设备。可以先保存本地设备配置，连接功能将在后续版本开放。")
                         }
 
                         GridLayout {
@@ -99,7 +99,11 @@ ApplicationWindow {
 
                             Repeater {
                                 model: [
-                                    { heading: qsTr("设备"), value: qsTr("0"), detail: qsTr("尚未添加设备") },
+                                    {
+                                        heading: qsTr("设备"),
+                                        value: deviceCatalog.deviceCount.toString(),
+                                        detail: deviceCatalog.deviceCount === 0 ? qsTr("尚未添加设备") : qsTr("已保存本地配置")
+                                    },
                                     { heading: qsTr("同步任务"), value: qsTr("0"), detail: qsTr("暂无运行中的任务") },
                                     { heading: qsTr("服务状态"), value: qsTr("就绪"), detail: qsTr("本地界面运行正常") }
                                 ]
@@ -232,7 +236,7 @@ ApplicationWindow {
                             Layout.leftMargin: AppTheme.contentMargin
                             Layout.rightMargin: AppTheme.contentMargin
                             visible: deviceCatalog.errorMessage.length === 0
-                            message: qsTr("设备连接尚未启用，因此本页面不会访问网络或保存凭据。")
+                            message: qsTr("设备连接尚未启用，因此本页面不会访问网络；凭据仅写入系统安全存储。")
                         }
 
                         Pane {
