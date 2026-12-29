@@ -10,7 +10,7 @@ namespace minas
 
 using EntityId = std::string;
 
-enum class EndpointProtocol {
+enum class EndpointProtocol : std::uint8_t {
     local,
     smb,
 };
