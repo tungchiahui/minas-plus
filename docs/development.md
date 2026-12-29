@@ -47,7 +47,7 @@ sudo dnf install gcc-c++ clang cmake ninja-build qt6-qtbase-devel \
 
 ```sh
 sudo apt-get update
-sudo apt-get install build-essential clang cmake ninja-build qt6-base-dev \
+sudo apt-get install build-essential clang cmake ninja-build qt6-base-dev libqt6sql6-sqlite \
   qt6-declarative-dev libqt6opengl6-dev qt6-qpa-plugins qt6-wayland \
   qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript \
   qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts \

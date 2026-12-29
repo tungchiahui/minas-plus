@@ -20,3 +20,9 @@
 - 本阶段仍不接入设备、网络、凭据、IPC 或文件操作；页面中的设备数和同步任务数是明确的空状态，不代表后端能力已经实现。
 - GitHub Actions [运行 52526178200](https://github.com/tungchiahui/minas-plus/actions/runs/52526178200) 的 Debug、Release、Windows、headless、core、SMB Linux 和 SMB Windows 全部通过。
 - CI 使用离屏软件渲染；Windows 11 原生窗口、Fedora KDE 原生 Wayland、硬件渲染和真实多屏缩放仍需后续实机验收。
+
+## V0.2：设备和凭据（进行中）
+
+- 核心新增 `Device`、`Account`、`Endpoint` 和 `Share` 实体，使用稳定 ID 分离设备、账号、访问端点和共享；账号只持有不透明 `credential_ref`。
+- `minas_storage` 提供 SQLite 元数据仓储和版本迁移、QSettings 偏好，以及 Windows Credential Manager/Linux Secret Service 适配器。安全存储不可用时直接失败，禁止写入明文凭据文件。
+- 当前切片只建立公共服务和测试基础，尚未接入 NAS、网络连接或 GUI 设备编辑流程；验证使用临时目录和合成数据。
