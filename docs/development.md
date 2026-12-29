@@ -86,8 +86,9 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_SCALE_FACTOR=2 \
 | release | Release | 核心、三个入口和测试 |
 | headless | Release | 核心、CLI、Daemon 和测试，只需 Qt Core |
 | core | Debug | 核心及版本测试，无需 Qt |
+| smb | Debug | 继承 `core`，额外编译只读 SMB 测试探针，无需 Qt |
 
-`MINAS_BUILD_GUI`、`MINAS_BUILD_CLI`、`MINAS_BUILD_DAEMON` 和 `BUILD_TESTING` 可分别设为 ON 或 OFF，默认均开启。基础库开发包可能捆绑图形文件，关闭 GUI 后工程不查找 Quick、QML 或 Gui。可用下列命令核验。
+`MINAS_BUILD_GUI`、`MINAS_BUILD_CLI`、`MINAS_BUILD_DAEMON` 和 `BUILD_TESTING` 可分别设为 ON 或 OFF，默认均开启。`MINAS_TEST_SMB` 默认关闭，启用时要求 `BUILD_TESTING=ON`。基础库开发包可能捆绑图形文件，关闭 GUI 后工程不查找 Quick、QML 或 Gui。可用下列命令核验。
 
 ```sh
 cmake --preset core
@@ -104,11 +105,25 @@ cmake --preset headless -B out/daemon -DMINAS_BUILD_CLI=OFF -DBUILD_TESTING=OFF
 cmake --build out/daemon
 ```
 
+## SMB 回环测试
+
+CI 的 Linux SMB 作业使用 Debian trixie，依赖 `libsmb2-dev` 与 `python3-impacket`。Windows 使用 `libsmb2:x64-windows`、Python 3.12 和 `impacket==0.13.0`；使用 vcpkg 安装前缀配置 `CMAKE_PREFIX_PATH`，并将其 `bin` 加入 `PATH` 供探针加载 DLL。完整设置见 [GitHub Actions](../.github/workflows/build.yml)；可通过 `-DPython3_EXECUTABLE=<解释器路径>` 选用已安装 Impacket 的 Python。
+
+```sh
+cmake --preset smb
+cmake --build --preset smb
+ctest --preset smb
+ctest --preset smb -R '^smb[.]timeout$'
+```
+
+仅绑定回环随机端口，不传入真实端点或凭据。协议和错误语义见 [SMB 技术验证](smb_validation.md)。
+
 ## 质量检查与边界
 
 ```sh
 git ls-files -z '*.cpp' '*.hpp' | xargs -0 clang-format --dry-run --Werror
-git ls-files -z '*.cpp' | xargs -0 clang-tidy -p out/debug --warnings-as-errors='*'
+git ls-files -z '*.cpp' ':!tests/smb/**' | xargs -0 clang-tidy -p out/debug --warnings-as-errors='*'
+clang-tidy -p out/smb --warnings-as-errors='*' tests/smb/probe.cpp
 cmake --build out/debug --target minas_qmllint
 git diff --check
 ```

@@ -1,18 +1,14 @@
-# V0.0.2 开发交接
+# 开发进度
 
-## 当前停点
+## V0.0.2：只读 SMB 技术验证
 
-- 从 `origin/feat/v0.0.2-smb-validation` 的 `6051e5a` 继续，接手分支为 `fix/v0.0.2-smb-fixture`。`main` 仍在 `24d8e7d`，不是本轮开发基线。
-- 本轮只完成排查和交接记录，未修改实现、测试或 CI。V0.0.2 仍在开发；SMB 仅在可选回环测试中使用，三个产品入口未接入 SMB。
+- 接力分支为 `fix/v0.0.2-smb-fixture`，基于 `feat/v0.0.2-smb-validation`。交接排查记录在 `33f9af8`；`main` 当时仍是 `24d8e7d`，不是本轮开发基线。开始工作前先 `git fetch origin`、核对分支和未提交改动。
+- SMB 保持在独立测试目标中，三种产品入口均未接入协议。实现范围见 [README](../README.md)，协议、故障、许可证和后续存储抽象建议见 [SMB 技术验证](smb_validation.md)。
 
-## 已核实
+## Windows 夹具回归
 
-- 基线 [GitHub Actions](https://github.com/tungchiahui/minas-plus/actions/runs/52431046345) 七个作业中六个通过。`smb-windows` 已配置和编译成功，但 CTest 的 `denied`、`disconnect`、`timeout`、`cancel`、`early_eof`、`mismatch` 六项失败。六项均输出预期的探针结果和读取次数，最终失败于 `TemporaryDirectory` 删除样本文件时的 `PermissionError: [WinError 32]`。
-- [C++ 探针](../tests/smb/probe.cpp)仅在完整读取时发 `smb2_close`。[Impacket 0.13.0](https://github.com/fortra/impacket/blob/impacket_0_13_0/impacket/smbserver.py) 的连接处理器退出时通过 `removeConnection()` 删除连接状态，却没有关闭 `OpenedFiles` 中的本地文件描述符。这解释了异常路径下即便连接已退出，服务端进程仍可能持有样本文件：等待线程退出本身不能补上文件关闭。需用 Windows 回归验证修复，不能以 Linux 能删除仍打开的文件作为依据。
-- 本机 Fedora 45 x86_64、GCC 16.2.1、CMake 4.3.0、Ninja 1.13.2：`cmake --preset core && cmake --build --preset core && ctest --preset core` 通过（1/1）。`cmake --preset headless` 因缺少 Qt 6 开发配置而失败；本轮未运行本地 SMB、GUI 或 Windows 测试，也未接触真实 NAS。
+- [修复前的 CI](https://github.com/tungchiahui/minas-plus/actions/runs/52491715320) 六个作业通过。`smb-windows` 中 `denied`、`disconnect`、`timeout`、`cancel`、`early_eof`、`mismatch` 的探针结果符合预期，但 `TemporaryDirectory` 清理时遇到 `WinError 32`。Impacket 的 `removeConnection()` 丢弃连接记录，却未关闭 `OpenedFiles` 中遗留的本地描述符；仅等待线程退出不能解决。
+- 修复后每个场景由子进程托管服务端，父进程确认退出后核对并清理临时共享。可通信的异常路径增加显式关闭与回归断言；断线及超时保留原始结果。Linux 能删除已打开文件，不能代替 Windows 的回归结果。
+- 在 [接力分支的 GitHub Actions](https://github.com/tungchiahui/minas-plus/actions/workflows/build.yml?query=branch%3Afix%2Fv0.0.2-smb-fixture) 按提交核对验收。矩阵覆盖 Ubuntu 的 GCC/Clang 完整及裁剪构建、Windows Server 2022 的 MSVC 完整及无界面构建、Debian/Windows 的独立 SMB 测试。包源和本地复现步骤见[开发指南](development.md)。
 
-## 下一台机器的起点
-
-1. 先读 [AGENTS.md](../AGENTS.md) 与[开发指南](development.md)。结合 [SMB 夹具](../tests/smb/fixture.py)核对服务端文件所有权：对仍可通信的读失败和取消，验证探针显式关闭；对断线和超时，先核实 libsmb2 的关闭与上下文销毁契约，再决定清理路径，保留原始读结果。
-2. 补齐服务端的资源回收边界。若无法通过公开接口可靠清理连接持有的文件，将夹具放入独立子进程，父进程确认服务端退出后再检查和删除临时目录。不用固定等待时长，不吞清理异常，不跳过用例。
-3. 用 `cmake --preset smb`、`cmake --build --preset smb`、`ctest --preset smb` 验证 Linux 和 Windows；依赖配置见 [CI 工作流](../.github/workflows/build.yml)。随后验证原有构建，补齐 SMB 技术评估、版本文档和仓库级 Claude Code 上下文。以修复提交对应的 CI 结果验收，不提前启动 V0.1。
+通过 CI 也不代表已完成 Windows 11、Fedora KDE 原生 Wayland 或真实 NAS 的实机验收。本阶段不接触真实设备数据，不开始 V0.1；进入下一版本由维护者确认。

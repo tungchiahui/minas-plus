@@ -2,9 +2,11 @@
 
 ## 当前实现
 
-V0.0.1 的依赖方向是三个入口分别依赖 `minas_core`。库只通过 `minas/version.hpp` 暴露只读版本，来源是顶层 CMake 的项目版本。CLI 和 Daemon 各自创建 QCoreApplication。Daemon 默认在前台等待事件，没有监听端点或后台作业。三个进程互不依赖。
+三个入口分别依赖 `minas_core`。库只通过 `minas/version.hpp` 暴露只读版本，来源是顶层 CMake 的项目版本。CLI 和 Daemon 各自创建 QCoreApplication。Daemon 默认在前台等待事件，没有监听端点或后台作业。三个进程互不依赖。
 
-GUI 使用 QGuiApplication 加载资源内的 QML 模块。AppViewModel 向 Main.qml 提供应用与 Qt 版本。StorageArt.qml 只绘制装饰。Qt 6 负责高 DPI 映射，布局使用逻辑尺寸，文案用 qsTr 或 tr 标记。当前没有网络、持久化、文件操作或业务状态。下文均为后续设计。
+GUI 使用 QGuiApplication 加载资源内的 QML 模块。AppViewModel 向 Main.qml 提供应用与 Qt 版本。StorageArt.qml 只绘制装饰。Qt 6 负责高 DPI 映射，布局使用逻辑尺寸，文案用 qsTr 或 tr 标记。产品入口目前没有网络、持久化、文件操作或业务状态。
+
+V0.0.2 新增[只读 SMB 验证](smb_validation.md)，只在启用 `MINAS_TEST_SMB` 时构建。探针不属于核心或任何产品入口，不定义正式存储接口。下文均为后续设计。
 
 ## 进程边界和依赖方向
 
@@ -27,7 +29,7 @@ IStorageProvider 先抽象 Local 和 SMB，再按需求适配 WebDAV、SFTP、S3
 
 偏好使用 QSettings。任务、索引、基线与执行记录使用 SQLite，迁移有版本、事务和失败恢复测试。凭据只进入系统安全存储，数据库仅保存不透明引用。安全存储不可用时提示重新授权，禁止明文回退。日志用错误类别和匿名标识，禁止提交或记录真实地址、凭据、私人路径。
 
-优先标准库与 Qt，按功能评估 libsmb2（协议）、BLAKE3（内容校验）、spdlog（日志）、Qt Network/Concurrent/SQL 和 vcpkg。引入前检查平台、版本、维护成本、传递依赖和分发许可证。V0.0.1 未直接引入这些可选组件。
+优先标准库与 Qt，按功能评估 libsmb2（协议）、BLAKE3（内容校验）、spdlog（日志）、Qt Network/Concurrent/SQL 和 vcpkg。引入前检查平台、版本、维护成本、传递依赖和分发许可证。当前 libsmb2 和 Impacket 仅用于上述可选验证。
 
 ## 同步模块的安全契约
 
