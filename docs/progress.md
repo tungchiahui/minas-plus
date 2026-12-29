@@ -13,9 +13,10 @@
 
 本阶段未接触真实设备数据。CI 不代替 Windows 11、Fedora KDE 原生 Wayland 或真实 NAS 的实机验收。合入 `main` 不代表正式发布，进入 V0.1 由维护者确认。
 
-## V0.1：GUI 主题和导航（进行中）
+## V0.1：GUI 主题和导航（基础框架完成）
 
-- 开发分支为 `feat/v0.1-qt-quick-foundation`，基线是已合并 V0.0.2 的 `origin/main@eb67c6f`。
+- 已直接合入 `main`：`a098f72` 为 GUI 基础框架，`00fe29f` 修复 Ubuntu CI 缺少 Qt Quick Layouts 模块的问题。
 - 当前先建立 Qt Quick/QML 界面壳：统一主题、侧边导航、概览/设备/同步任务空状态、状态提示、关于对话框和 `Ctrl+1` 至 `Ctrl+3` 页面快捷键。
 - 本阶段仍不接入设备、网络、凭据、IPC 或文件操作；页面中的设备数和同步任务数是明确的空状态，不代表后端能力已经实现。
-- Qt 开发包未在当前 Linux 环境安装，GUI 配置和首帧测试待具备 Qt 6 开发套件后运行；核心预设已独立通过。
+- GitHub Actions [运行 52526178200](https://github.com/tungchiahui/minas-plus/actions/runs/52526178200) 的 Debug、Release、Windows、headless、core、SMB Linux 和 SMB Windows 全部通过。
+- CI 使用离屏软件渲染；Windows 11 原生窗口、Fedora KDE 原生 Wayland、硬件渲染和真实多屏缩放仍需后续实机验收。
