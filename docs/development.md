@@ -86,11 +86,11 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_SCALE_FACTOR=2 \
 | --- | --- | --- |
 | debug | Debug | 核心、三个入口和测试 |
 | release | Release | 核心、三个入口和测试 |
-| headless | Release | 核心、CLI、Daemon 和测试，只需 Qt Core |
+| headless | Release | 核心、存储、IPC、CLI、Daemon 和测试，只需 Qt Core、Qt Network、Qt SQL |
 | core | Debug | 核心及版本测试，无需 Qt |
 | smb | Debug | 继承 `core`，额外编译只读 SMB 测试探针，无需 Qt |
 
-`MINAS_BUILD_GUI`、`MINAS_BUILD_CLI`、`MINAS_BUILD_DAEMON` 和 `BUILD_TESTING` 可分别设为 ON 或 OFF，默认均开启。`MINAS_TEST_SMB` 默认关闭，启用时要求 `BUILD_TESTING=ON`。基础库开发包可能捆绑图形文件，关闭 GUI 后工程不查找 Quick、QML 或 Gui。可用下列命令核验。
+`MINAS_BUILD_GUI`、`MINAS_BUILD_CLI`、`MINAS_BUILD_DAEMON`、`MINAS_BUILD_STORAGE`、`MINAS_BUILD_IPC` 和 `BUILD_TESTING` 可分别设为 ON 或 OFF，默认均开启。GUI 需要 Storage 和 IPC；关闭 IPC 后 CLI/Daemon 仍可单独构建，但不提供 IPC 功能。`MINAS_TEST_SMB` 默认关闭，启用时要求 `BUILD_TESTING=ON`。关闭 GUI 后工程不查找 Quick、QML 或 Gui。可用下列命令核验。
 
 ```sh
 cmake --preset core
@@ -131,6 +131,15 @@ git diff --check
 ```
 
 CTest 验证构建版本、CLI/Daemon 帮助与错误参数、Daemon 事件循环和 GUI 首帧。若 QML 加载失败或首帧超时，冒烟测试返回失败。排查模块缺失时检查 Qt 套件版本、Controls 的 Basic 样式、Templates、Shapes、Window 和 WorkerScript 包。部分发行版只提供运行时插件，CMake 可能提示缺少插件链接目标，必须继续核验实际启动。
+
+V0.3 本地 IPC 测试使用随机 socket 名称和合成请求，覆盖 JSON-RPC 帧上限、协议协商、未协商调用拒绝和断线重连。先在一个终端运行 Daemon，再从另一个终端查询服务状态：
+
+```sh
+./out/debug/apps/daemon/minas-daemon
+./out/debug/apps/cli/minas-cli --daemon-status
+```
+
+Daemon 尚未启动时状态查询返回失败，不会尝试连接 NAS。
 
 离屏测试不能验证原生窗口系统、硬件渲染或真实多屏切换。桌面验收需检查中文、最小窗口、缩放、键盘焦点、版本弹窗与关闭操作。未来文件测试限定在临时目录和模拟后端，禁止读写真实 NAS 数据。
 

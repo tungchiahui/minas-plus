@@ -1,7 +1,12 @@
 #include <minas/version.hpp>
+#ifdef MINAS_HAS_IPC
+#include <minas/ipc/local_rpc_server.hpp>
+#include <minas/ipc/rpc_protocol.hpp>
+#endif
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
+#include <QTextStream>
 #include <QTimer>
 
 #include <cstdlib>
@@ -13,7 +18,7 @@ auto main(int argc, char* argv[]) -> int
     QCoreApplication::setApplicationVersion(QString::fromLatin1(minas::version()));
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QObject::tr("MiNAS Plus 前台服务进程，当前仅运行事件循环。"));
+    parser.setApplicationDescription(QObject::tr("MiNAS Plus 前台服务进程。"));
     parser.addHelpOption();
     parser.addVersionOption();
     const QCommandLineOption smoke_test(QStringLiteral("smoke-test"),
@@ -26,5 +31,14 @@ auto main(int argc, char* argv[]) -> int
     if (parser.isSet(smoke_test)) {
         QTimer::singleShot(0, &app, &QCoreApplication::quit);
     }
+#ifdef MINAS_HAS_IPC
+    minas::ipc::LocalRpcServer rpc_server(
+        {minas::ipc::default_server_name(), QString::fromLatin1(minas::version())});
+    if (!parser.isSet(smoke_test) && !rpc_server.listen()) {
+        QTextStream(stderr)
+            << QObject::tr("无法启动本地 IPC 服务：%1\n").arg(rpc_server.last_error());
+        return EXIT_FAILURE;
+    }
+#endif
     return app.exec();
 }

@@ -36,7 +36,8 @@
         "MINAS_BUILD_GUI": "OFF",
         "MINAS_BUILD_CLI": "OFF",
         "MINAS_BUILD_DAEMON": "OFF",
-        "MINAS_BUILD_STORAGE": "OFF"
+        "MINAS_BUILD_STORAGE": "OFF",
+        "MINAS_BUILD_IPC": "OFF"
       }
     }
   ],

@@ -1,3 +1,7 @@
 add_executable(minas-daemon main.cpp)
 minas_configure_target(minas-daemon)
 target_link_libraries(minas-daemon PRIVATE minas_core Qt6::Core)
+if(TARGET minas_ipc)
+    target_link_libraries(minas-daemon PRIVATE minas_ipc)
+    target_compile_definitions(minas-daemon PRIVATE MINAS_HAS_IPC)
+endif()

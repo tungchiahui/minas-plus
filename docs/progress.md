@@ -21,8 +21,16 @@
 - GitHub Actions [运行 52526178200](https://github.com/tungchiahui/minas-plus/actions/runs/52526178200) 的 Debug、Release、Windows、headless、core、SMB Linux 和 SMB Windows 全部通过。
 - CI 使用离屏软件渲染；Windows 11 原生窗口、Fedora KDE 原生 Wayland、硬件渲染和真实多屏缩放仍需后续实机验收。
 
-## V0.2：设备和凭据（进行中）
+## V0.2：设备和凭据（基础交付完成）
 
 - 核心新增 `Device`、`Account`、`Endpoint` 和 `Share` 实体，使用稳定 ID 分离设备、账号、访问端点和共享；账号只持有不透明 `credential_ref`。
 - `minas_storage` 提供 SQLite 元数据仓储和版本迁移、QSettings 偏好，以及 Windows Credential Manager/Linux Secret Service 适配器。安全存储不可用时直接失败，禁止写入明文凭据文件。
 - 设备页已可保存设备名称、SMB 地址和账号元数据；凭据仅交给系统安全存储，安全存储不可用时显示错误并拒绝保存。当前仍不测试连接、不接入 NAS、不启动网络或同步任务；验证使用临时目录和合成数据。
+- 提交 `26f931f` 对应的 CI 中，Windows/Linux Debug、Release、headless、core 和 SMB 作业通过，包含格式及 clang-tidy 检查。设备连接和共享发现不属于本阶段交付。
+
+## V0.3：本地 IPC（进行中）
+
+- 新增 `minas_ipc`：限长换行 JSON-RPC 2.0 帧、当前用户权限的 `QLocalServer`、协议版本协商和连接状态查询。
+- Daemon 提供 `system.hello` 与 `system.status`；CLI 的 `--daemon-status` 可查询运行版本和协议版本。GUI 异步显示 Daemon 状态，并在本地 socket 断开后重连。
+- `ipc.local_rpc` 使用随机本地 socket 和合成数据，覆盖帧上限、版本不兼容、协商前调用拒绝及重连后重新协商。
+- 当前业务设备目录尚由 GUI 本地管理；后续 V0.3 工作将把设备元数据写入移到 Daemon，并继续验证关闭 GUI 后后台服务独立运行。此阶段不接入 NAS 网络或文件任务。

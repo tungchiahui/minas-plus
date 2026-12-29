@@ -2,7 +2,7 @@
 
 面向小米智能存储的非官方增强客户端，目标是通过标准协议兼容通用 NAS，无需修改 NAS 固件。首期面向 Windows 11、Fedora KDE Wayland 和 Ubuntu 24.04+ 的 x86_64 桌面。
 
-**V0.0.2 是开发预览版。** 可以启动中文窗口、查看版本、运行命令行帮助和服务进程冒烟测试。SMB 仅用于可选的只读回环测试，不接入产品。V0.1 GUI 基础框架已合入 `main`；V0.2 设备页可保存本地设备元数据，并将凭据交给系统安全存储。当前产品入口不会访问 NAS、发起网络连接或执行文件同步。开发与验收状态见[当前进度](docs/progress.md)。
+**V0.0.2 是开发预览版。** 可以启动中文窗口、查看版本、运行命令行帮助和服务进程冒烟测试。SMB 仅用于可选的只读回环测试，不接入产品。V0.2 设备页可保存本地设备元数据，并将凭据交给系统安全存储；V0.3 正在建立 GUI/CLI 与独立 Daemon 的本地 JSON-RPC 通道。当前不会访问 NAS、发起 NAS 网络连接或执行文件同步。开发与验收状态见[当前进度](docs/progress.md)。
 
 ## 快速验证
 
@@ -31,10 +31,12 @@ out/headless/apps/daemon/minas-daemon --smoke-test
 | CMake 目标 | 当前职责 | 直接依赖 |
 | --- | --- | --- |
 | `minas_core` | 静态库，导出构建版本 | C++ 标准库 |
-| `minas` | Qt Quick 窗口，C++ ViewModel 提供只读版本信息 | 核心、Qt Quick、Quick Controls 2 |
-| `minas-cli` | 命令行帮助、版本与参数校验 | 核心、Qt Core |
-| `minas-daemon` | 独立前台事件循环，支持启动自检 | 核心、Qt Core |
-| `minas_core_tests` | 检查核心版本与 CMake 项目版本一致 | 核心 |
+| `minas_ipc` | 当前用户本地 socket、JSON-RPC 2.0 帧和版本协商 | Qt Core、Qt Network |
+| `minas_storage` | 设备元数据、偏好和系统凭据服务 | 核心、Qt Core、Qt SQL |
+| `minas` | Qt Quick 窗口，通过本地 IPC 显示 Daemon 状态 | 核心、IPC、存储、Qt Quick、Quick Controls 2 |
+| `minas-cli` | 帮助、版本和 `--daemon-status` 状态查询 | 核心、IPC、Qt Core |
+| `minas-daemon` | 独立前台服务和本地 JSON-RPC 端点 | 核心、IPC、Qt Core |
+| `minas_core_tests` / `minas_storage_tests` / `minas_ipc_tests` | 核心、存储及隔离本地 socket 测试 | 对应库 |
 | `minas_smb_probe`（可选） | 回环共享的只读集成测试 | libsmb2；测试夹具用 Python 和 Impacket |
 
 文件夹同步将作为首个可移除的业务模块。未来桌面任务交给独立 Daemon，移动端直接复用核心。其他模块可独立演进。了解[架构和数据安全](docs/architecture.md)、[里程碑](docs/roadmap.md)、[编码规范](docs/coding_style.md)与[仓库协作规则](AGENTS.md)。

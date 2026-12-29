@@ -86,7 +86,8 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             Layout.leftMargin: AppTheme.contentMargin
                             Layout.rightMargin: AppTheme.contentMargin
-                            message: qsTr("当前没有连接设备。可以先保存本地设备配置，连接功能将在后续版本开放。")
+                            message: qsTr("%1。设备与后续同步任务由独立后台服务管理。")
+                                     .arg(model.daemonState)
                         }
 
                         GridLayout {
@@ -105,7 +106,11 @@ ApplicationWindow {
                                         detail: deviceCatalog.deviceCount === 0 ? qsTr("尚未添加设备") : qsTr("已保存本地配置")
                                     },
                                     { heading: qsTr("同步任务"), value: qsTr("0"), detail: qsTr("暂无运行中的任务") },
-                                    { heading: qsTr("服务状态"), value: qsTr("就绪"), detail: qsTr("本地界面运行正常") }
+                                    {
+                                        heading: qsTr("服务状态"),
+                                        value: model.daemonConnected ? qsTr("就绪") : qsTr("未连接"),
+                                        detail: model.daemonConnected ? qsTr("服务版本 %1").arg(model.daemonVersion) : model.daemonState
+                                    }
                                 ]
 
                                 delegate: Pane {
