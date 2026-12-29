@@ -1,6 +1,6 @@
 # MiNAS Plus 仓库协作规则
 
-本文件适用于整座 Monorepo。修改前阅读 README、相关 docs、就近的 AGENTS.md，检查当前分支、提交、Git 状态和工具链。保留用户改动、MIT LICENSE 和历史。在独立分支上工作，不直接合并 main，不强推。提交使用英文 Conventional Commits。
+本文件适用于整座 Monorepo。修改前阅读 README、相关 docs、就近的 AGENTS.md，检查当前分支、提交、Git 状态和工具链。保留用户改动、MIT LICENSE 和历史。按任务要求可在 `main` 或独立分支上工作，不强推。提交使用英文 Conventional Commits。
 
 ## 范围与依赖
 

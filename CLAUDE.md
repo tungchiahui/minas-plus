@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 MiNAS Plus 是面向小米智能存储和通用 NAS 的非官方 MIT 客户端。通过标准协议扩展客户端能力，不改固件、不要求设备 Root。首期目标是 Windows 11、Fedora KDE Wayland 和 Ubuntu 24.04+ x86_64。与项目维护者用中文交流；注释和文档用中文，提交用英文 Conventional Commits。
 
-先看 `git status --short --branch`，再读 [开发进度](docs/progress.md)，确认当前版本、开发基线和未验收项；不要从旧 `main` 另起实现。V0.0.2 是只读 SMB 技术验证，不是产品 SMB 接入。范围及协作规则见 [AGENTS.md](AGENTS.md)，版本顺序见 [路线图](docs/roadmap.md)。不要直接合并 `main` 或在维护者验收前进入下一版本。
+先看 `git status --short --branch`，再读 [开发进度](docs/progress.md)，确认当前版本、开发基线和未验收项；以最新 `main` 作为开发基线，不从过期提交另起实现。V0.0.2 是只读 SMB 技术验证，不是产品 SMB 接入。范围及协作规则见 [AGENTS.md](AGENTS.md)，版本顺序见 [路线图](docs/roadmap.md)。按当前任务要求推进版本，不强推或绕过必要的质量检查。
 
 ## 构建和验证
 
