@@ -11,7 +11,8 @@ namespace
 [[nodiscard]] auto is_non_empty_printable(std::string_view value) noexcept -> bool
 {
     return !value.empty() && std::ranges::all_of(value, [](const auto character) {
-        return std::isprint(static_cast<unsigned char>(character)) != 0;
+        const auto byte = static_cast<unsigned char>(character);
+        return byte >= 0x20 && byte != 0x7f;
     });
 }
 

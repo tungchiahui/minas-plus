@@ -5,8 +5,11 @@
 #include <QStandardPaths>
 
 #ifdef Q_OS_WIN
-#include <wincred.h>
+// wincred.h uses declarations from windows.h and must follow it.
+// clang-format off
 #include <windows.h>
+#include <wincred.h>
+// clang-format on
 #endif
 
 namespace minas::storage
