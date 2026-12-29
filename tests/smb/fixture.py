@@ -1,7 +1,8 @@
-"""每个用例只启动一个回环共享。测试数据和故障由本进程控制。"""
+"""每个用例只启动一个隔离的只读回环共享。"""
 
 import configparser
 import logging
+import multiprocessing
 import os
 from pathlib import Path
 import subprocess
@@ -10,25 +11,26 @@ import tempfile
 import threading
 import time
 
-from impacket import smb3structs as smb2
-from impacket.nt_errors import STATUS_ACCESS_DENIED, STATUS_END_OF_FILE
-from impacket.smbserver import SMBSERVER
-
 
 EXPECTED = {
-    "stream": ("complete 131089", 9),
-    "scan_failure": ("scan_failed 0", 0),
-    "early_eof": ("size_changed 16384", 2),
-    "mismatch": ("mismatch 16384", 2),
-    "empty": ("empty_unverified 0", 0),
-    "denied": ("denied 0", 1),
-    "disconnect": ("read_error 16384", 2),
-    "timeout": ("timeout 16384", 2),
-    "cancel": ("cancelled 16384", 1),
+    "stream": ("complete 131089", 9, 1),
+    "scan_failure": ("scan_failed 0", 0, 0),
+    "early_eof": ("size_changed 16384", 2, 1),
+    "mismatch": ("mismatch 16384", 2, 1),
+    "empty": ("empty_unverified 0", 0, 0),
+    "denied": ("denied 0", 1, 1),
+    "disconnect": ("read_error 16384", 2, 0),
+    "timeout": ("timeout 16384", 2, 0),
+    "cancel": ("cancelled 16384", 1, 1),
 }
 
 
-def exercise(probe, scenario, root):
+def serve(scenario, root, stop, status):
+    from impacket import smb3structs as smb2
+    from impacket.nt_errors import STATUS_ACCESS_DENIED, STATUS_END_OF_FILE, STATUS_SUCCESS
+    from impacket.smbserver import SMBSERVER
+
+    logging.disable(logging.CRITICAL)
     config = configparser.ConfigParser(interpolation=None)
     config["global"] = {
         "server_name": "fixture", "server_os": "test", "server_domain": "test",
@@ -39,7 +41,7 @@ def exercise(probe, scenario, root):
         "path": str(root), "read only": "yes", "share type": "0", "comment": "",
     }
     reads = 0
-    release = threading.Event()
+    file_closes = 0
 
     def read_request(*args):
         nonlocal reads
@@ -52,21 +54,52 @@ def exercise(probe, scenario, root):
             if scenario == "disconnect":
                 raise ConnectionAbortedError
             if scenario == "timeout":
-                release.wait(timeout=10)
+                stop.wait(timeout=10)
         return original_read(*args)
+
+    def close_request(*args):
+        nonlocal file_closes
+        response = original_close(*args)
+        # 列举阶段也会关闭目录句柄，样本文件的关闭发生在读取之后。
+        if reads and response[2] == STATUS_SUCCESS:
+            file_closes += 1
+        return response
 
     def fail_scan(*args):
         raise ConnectionAbortedError
 
-    with SMBSERVER(("127.0.0.1", 0), config_parser=config) as server:
-        server.processConfigFile()
-        if scenario == "scan_failure":
-            server.hookSmb2Command(smb2.SMB2_QUERY_DIRECTORY, fail_scan)
-        original_read = server.hookSmb2Command(smb2.SMB2_READ, read_request)
-        thread = threading.Thread(target=server.serve_forever, args=(0.05,))
-        thread.start()
+    with status:
+        with SMBSERVER(("127.0.0.1", 0), config_parser=config) as server:
+            server.processConfigFile()
+            if scenario == "scan_failure":
+                server.hookSmb2Command(smb2.SMB2_QUERY_DIRECTORY, fail_scan)
+            original_read = server.hookSmb2Command(smb2.SMB2_READ, read_request)
+            original_close = server.hookSmb2Command(smb2.SMB2_CLOSE, close_request)
+            # 等待请求处理器退出后再汇报计数，孤立文件描述符由子进程退出回收。
+            server.daemon_threads = False
+            thread = threading.Thread(target=server.serve_forever, args=(0.05,))
+            thread.start()
+            try:
+                status.send(server.server_address[1])
+                stop.wait()
+            finally:
+                server.shutdown()
+                thread.join()
+        status.send((reads, file_closes))
+
+
+def exercise(probe, scenario, root):
+    ctx = multiprocessing.get_context("spawn")
+    stop = ctx.Event()
+    receive, send = ctx.Pipe(duplex=False)
+    with receive, send:
+        server = ctx.Process(target=serve, args=(scenario, root, stop, send))
+        server.start()
+        send.close()
         try:
-            command = [probe, str(server.server_address[1])]
+            if not receive.poll(5):
+                raise TimeoutError("SMB 夹具未在预期时间内启动")
+            command = [probe, str(receive.recv())]
             if scenario == "cancel":
                 command.append("--cancel")
             env = os.environ.copy()
@@ -75,24 +108,37 @@ def exercise(probe, scenario, root):
             result = subprocess.run(command, env=env, capture_output=True, timeout=12)
             elapsed = time.monotonic() - start
         finally:
-            release.set()
-            server.shutdown()
-            thread.join()
+            stop.set()
+            server.join(timeout=5)
+            stalled = server.is_alive()
+            if stalled:
+                server.kill()
+                server.join()
+            exit_code = server.exitcode
+            server.close()
+            if stalled:
+                raise TimeoutError("SMB 夹具未正常退出，已终止子进程")
 
-    expected, count = EXPECTED[scenario]
+        # Windows 上孤立的服务端文件描述符要等到进程退出才能保证释放。
+        if exit_code != 0:
+            raise SystemExit(f"SMB 夹具异常退出：{exit_code}")
+        reads, file_closes = receive.recv()
+
+    expected, read_count, close_count = EXPECTED[scenario]
     actual = result.stdout.decode().strip()
-    print(f"{scenario}: {actual}, reads={reads}, elapsed={elapsed:.2f}s")
+    print(f"{scenario}: {actual}, reads={reads}, closes={file_closes}, elapsed={elapsed:.2f}s")
     if result.stderr:
         raise SystemExit("测试进程产生了非预期诊断，已隐藏原始输出")
     expected_code = 0 if scenario == "stream" else 1
-    if result.returncode != expected_code or actual != expected or reads != count:
+    if (result.returncode, actual, reads, file_closes) != (
+        expected_code, expected, read_count, close_count
+    ):
         raise SystemExit("SMB 验证结果与预期不符")
     if scenario == "timeout" and not 1 <= elapsed < 8:
         raise SystemExit("超时未在预期窗口内生效")
 
 
 def main():
-    logging.disable(logging.CRITICAL)
     probe, scenario = sys.argv[1:]
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)

@@ -17,5 +17,5 @@ foreach(scenario IN ITEMS stream empty scan_failure denied disconnect timeout ca
     add_test(NAME smb.${scenario}
         COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/fixture.py"
                 $<TARGET_FILE:minas_smb_probe> ${scenario})
-    set_tests_properties(smb.${scenario} PROPERTIES TIMEOUT 20 LABELS smb)
+    set_tests_properties(smb.${scenario} PROPERTIES TIMEOUT 30 LABELS smb)
 endforeach()

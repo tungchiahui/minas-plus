@@ -36,6 +36,7 @@ auto report(std::string_view result, std::size_t bytes = 0) -> int
 struct ReadResult {
     std::string_view status;
     std::size_t bytes;
+    bool can_close = true;
 };
 
 auto read_sample(smb2_context* context, smb2fh* file, const std::stop_token& token,
@@ -53,10 +54,10 @@ auto read_sample(smb2_context* context, smb2fh* file, const std::stop_token& tok
             return {"denied", offset};
         }
         if (count == -ETIMEDOUT) {
-            return {"timeout", offset};
+            return {"timeout", offset, false};
         }
         if (count < 0) {
-            return {"read_error", offset};
+            return {"read_error", offset, false};
         }
         if (count == 0 || static_cast<std::size_t>(count) > kSize - offset) {
             return {"size_changed", offset};
@@ -119,7 +120,6 @@ auto probe(int port, bool cancel_after_chunk) -> int
         return report("unexpected_listing");
     }
 
-    // 连接中断后不再发送请求，销毁上下文时一并回收未关闭的句柄。
     auto* file = smb2_open(smb, kFileName, O_RDONLY);
     if (!file) {
         return report("open_failed");
@@ -130,8 +130,12 @@ auto probe(int port, bool cancel_after_chunk) -> int
             cancellation.request_stop();
         }
     });
-    if (result.status == "complete" && smb2_close(smb, file) != 0) {
-        return report("close_failed", result.bytes);
+    // 关闭请求完成后句柄可能已释放，即使返回错误也不能重试。
+    if (result.can_close) {
+        const auto close_result = smb2_close(smb, file);
+        if (close_result != 0 && result.status == "complete") {
+            return report("close_failed", result.bytes);
+        }
     }
     return report(result.status, result.bytes);
 }
