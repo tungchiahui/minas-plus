@@ -50,7 +50,8 @@ sudo apt-get update
 sudo apt-get install build-essential clang cmake ninja-build qt6-base-dev \
   qt6-declarative-dev libqt6opengl6-dev qt6-qpa-plugins qt6-wayland \
   qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript \
-  qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-shapes \
+  qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts \
+  qml6-module-qtquick-shapes \
   qml6-module-qtquick-templates qml6-module-qtquick-window clang-format clang-tidy
 ```
 
