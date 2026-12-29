@@ -15,6 +15,7 @@ ApplicationWindow {
     color: AppTheme.windowBackground
 
     AppViewModel { id: model }
+    DeviceCatalogViewModel { id: deviceCatalog }
 
     function selectPage(index) {
         navigation.currentIndex = index
@@ -197,19 +198,40 @@ ApplicationWindow {
                         width: devicesScroll.availableWidth
                         spacing: 20
 
-                        PageHeader {
+                        RowLayout {
                             Layout.fillWidth: true
                             Layout.leftMargin: AppTheme.contentMargin
                             Layout.rightMargin: AppTheme.contentMargin
                             Layout.topMargin: AppTheme.contentMargin
-                            heading: qsTr("设备")
-                            description: qsTr("管理 NAS 设备、访问端点和共享。")
+                            spacing: 16
+
+                            PageHeader {
+                                Layout.fillWidth: true
+                                heading: qsTr("设备")
+                                description: qsTr("管理 NAS 设备、访问端点和共享。")
+                            }
+
+                            Button {
+                                Layout.alignment: Qt.AlignBottom
+                                text: qsTr("添加设备")
+                                onClicked: addDeviceDialog.open()
+                            }
                         }
 
                         StatusBanner {
                             Layout.fillWidth: true
                             Layout.leftMargin: AppTheme.contentMargin
                             Layout.rightMargin: AppTheme.contentMargin
+                            visible: deviceCatalog.errorMessage.length > 0
+                            error: true
+                            message: deviceCatalog.errorMessage
+                        }
+
+                        StatusBanner {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: AppTheme.contentMargin
+                            Layout.rightMargin: AppTheme.contentMargin
+                            visible: deviceCatalog.errorMessage.length === 0
                             message: qsTr("设备连接尚未启用，因此本页面不会访问网络或保存凭据。")
                         }
 
@@ -218,17 +240,59 @@ ApplicationWindow {
                             Layout.leftMargin: AppTheme.contentMargin
                             Layout.rightMargin: AppTheme.contentMargin
                             Layout.bottomMargin: AppTheme.contentMargin
-                            Layout.preferredHeight: 320
+                            Layout.preferredHeight: deviceCatalog.deviceCount === 0 ? 320 : 260
                             background: Rectangle {
                                 radius: AppTheme.cardRadius
                                 color: AppTheme.surface
                                 border.color: AppTheme.border
                                 border.width: 1
                             }
+
                             EmptyState {
                                 anchors.fill: parent
+                                visible: deviceCatalog.deviceCount === 0
                                 heading: qsTr("尚未添加设备")
-                                description: qsTr("后续版本将支持区分设备、账号、共享和访问端点。")
+                                description: qsTr("点击右上角“添加设备”保存第一条本地设备配置。")
+                            }
+
+                            ColumnLayout {
+                                anchors.fill: parent
+                                visible: deviceCatalog.deviceCount > 0
+                                spacing: 12
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    color: AppTheme.text
+                                    font.pixelSize: 18
+                                    font.weight: Font.DemiBold
+                                    text: qsTr("已保存设备")
+                                }
+
+                                ListView {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    clip: true
+                                    model: deviceCatalog.deviceNames
+                                    delegate: Pane {
+                                        required property string modelData
+
+                                        width: ListView.view.width
+                                        implicitHeight: 54
+                                        padding: 12
+                                        background: Rectangle {
+                                            radius: 10
+                                            color: AppTheme.surfaceMuted
+                                            border.color: AppTheme.border
+                                            border.width: 1
+                                        }
+                                        Label {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            color: AppTheme.text
+                                            font.pixelSize: 15
+                                            text: modelData
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -328,6 +392,85 @@ ApplicationWindow {
                 color: AppTheme.textSubtle
                 text: qsTr("原创代码采用 MIT 许可证")
                 wrapMode: Text.Wrap
+            }
+        }
+    }
+
+    Dialog {
+        id: addDeviceDialog
+
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        width: Math.min(root.width - 40, 460)
+        title: qsTr("添加设备")
+        palette.windowText: AppTheme.text
+
+        background: Rectangle {
+            radius: AppTheme.cardRadius
+            color: AppTheme.surface
+            border.color: AppTheme.border
+            border.width: 1
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 12
+
+            Label {
+                Layout.fillWidth: true
+                color: AppTheme.textMuted
+                text: qsTr("仅保存本地配置，不会测试连接或访问 NAS。")
+                wrapMode: Text.Wrap
+            }
+            TextField {
+                id: deviceNameField
+
+                Layout.fillWidth: true
+                focus: true
+                placeholderText: qsTr("设备名称")
+            }
+            TextField {
+                id: deviceHostField
+
+                Layout.fillWidth: true
+                placeholderText: qsTr("SMB 地址，例如 nas.local")
+            }
+            TextField {
+                id: deviceUsernameField
+
+                Layout.fillWidth: true
+                placeholderText: qsTr("账号")
+            }
+            TextField {
+                id: deviceSecretField
+
+                Layout.fillWidth: true
+                echoMode: TextInput.Password
+                placeholderText: qsTr("凭据（只写入系统安全存储）")
+            }
+        }
+
+        footer: RowLayout {
+            spacing: 10
+
+            Item { Layout.fillWidth: true }
+
+            Button {
+                text: qsTr("取消")
+                onClicked: addDeviceDialog.close()
+            }
+            Button {
+                text: qsTr("保存")
+                onClicked: {
+                    if (deviceCatalog.add_device(deviceNameField.text, deviceHostField.text,
+                            deviceUsernameField.text, deviceSecretField.text)) {
+                        deviceNameField.clear()
+                        deviceHostField.clear()
+                        deviceUsernameField.clear()
+                        deviceSecretField.clear()
+                        addDeviceDialog.close()
+                    }
+                }
             }
         }
     }

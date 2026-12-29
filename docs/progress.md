@@ -25,4 +25,4 @@
 
 - 核心新增 `Device`、`Account`、`Endpoint` 和 `Share` 实体，使用稳定 ID 分离设备、账号、访问端点和共享；账号只持有不透明 `credential_ref`。
 - `minas_storage` 提供 SQLite 元数据仓储和版本迁移、QSettings 偏好，以及 Windows Credential Manager/Linux Secret Service 适配器。安全存储不可用时直接失败，禁止写入明文凭据文件。
-- 当前切片只建立公共服务和测试基础，尚未接入 NAS、网络连接或 GUI 设备编辑流程；验证使用临时目录和合成数据。
+- 设备页已可保存设备名称、SMB 地址和账号元数据；凭据仅交给系统安全存储，安全存储不可用时显示错误并拒绝保存。当前仍不测试连接、不接入 NAS、不启动网络或同步任务；验证使用临时目录和合成数据。

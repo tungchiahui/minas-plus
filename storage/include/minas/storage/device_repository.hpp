@@ -34,6 +34,8 @@ public:
     auto add(const minas::Account& account) -> bool;
     auto add(const minas::Endpoint& endpoint) -> bool;
     auto add(const minas::Share& share) -> bool;
+    auto add_device_bundle(const minas::Device& device, const minas::Account& account,
+                           const minas::Endpoint& endpoint) -> bool;
 
     [[nodiscard]] auto devices() const -> std::vector<minas::Device>;
     [[nodiscard]] auto device_count() const -> int;

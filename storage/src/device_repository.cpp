@@ -165,6 +165,29 @@ auto DeviceRepository::add(const minas::Share& share) -> bool
     return query.exec() || set_query_error(&last_error_, query);
 }
 
+auto DeviceRepository::add_device_bundle(const minas::Device& device, const minas::Account& account,
+                                         const minas::Endpoint& endpoint) -> bool
+{
+    if (!is_open()) {
+        return set_error(QStringLiteral("仓储未打开。"));
+    }
+    if (!minas::is_valid(device) || !minas::is_valid(account) || !minas::is_valid(endpoint) ||
+        account.device_id != device.id || endpoint.device_id != device.id) {
+        return set_error(QStringLiteral("设备、账号和访问端点数据不一致。"));
+    }
+    if (!database_.transaction()) {
+        return set_error(QStringLiteral("无法开始设备元数据事务。"));
+    }
+    if (!add(device) || !add(account) || !add(endpoint)) {
+        database_.rollback();
+        return false;
+    }
+    if (!database_.commit()) {
+        return set_error(database_.lastError().text());
+    }
+    return true;
+}
+
 auto DeviceRepository::devices() const -> std::vector<minas::Device>
 {
     std::vector<minas::Device> result;
